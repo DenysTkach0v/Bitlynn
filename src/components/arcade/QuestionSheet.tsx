@@ -8,6 +8,7 @@ import { C } from "./tokens";
 import { Question } from "./questions";
 import { CheckIcon, FONT_MONO, FONT_UI, PrimaryButton, RetryIcon } from "./ui";
 import { haptic, sfx } from "./arcadeAudio";
+import { FX_PALETTES, PixelFx } from "../fx/PixelFx";
 
 export interface SheetOutcome {
   firstTry: boolean;
@@ -40,6 +41,10 @@ export function QuestionSheetBody({
   const [shake, setShake] = useState<{ i: number; n: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const doneRef = useRef(false);
+  // піксельний спалах над правильною відповіддю
+  const rootRef = useRef<HTMLDivElement>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [burst, setBurst] = useState<{ x: number; y: number; top: number; h: number } | null>(null);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -58,6 +63,13 @@ export function QuestionSheetBody({
         setSolved(true);
         sfx("right");
         haptic(14);
+        const root = rootRef.current;
+        const btn = optionRefs.current[i];
+        if (root && btn) {
+          const r = root.getBoundingClientRect();
+          const b = btn.getBoundingClientRect();
+          setBurst({ x: b.left - r.left + b.width / 2, y: b.top - r.top + b.height / 2, top: root.scrollTop, h: root.clientHeight });
+        }
       } else {
         setTried((t) => [...t, i]);
         setShake({ i, n: Date.now() });
@@ -70,7 +82,14 @@ export function QuestionSheetBody({
   const almost = !solved && tried.length > 0;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-4" style={{ fontFamily: FONT_UI }}>
+    <div ref={rootRef} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-4" style={{ fontFamily: FONT_UI }}>
+      {burst && (
+        // a clipping layer over the visible part, so the sparks never add scroll
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-50 overflow-hidden" style={{ top: burst.top, height: burst.h }}>
+          {/* the burst's centre sits 30 effect px above its origin */}
+          <PixelFx fx="collect" palette={FX_PALETTES.right} x={burst.x} y={burst.y + 30 * 2} scale={2} onDone={() => setBurst(null)} />
+        </div>
+      )}
       <span className="text-[12px] uppercase tracking-[0.06em]" style={{ fontFamily: FONT_MONO, color: reviewDaysAgo != null ? C.wave : C.muted }}>
         {reviewDaysAgo != null ? (
           <>↺ повторення · {reviewDaysAgo <= 0 ? "ти бачив це сьогодні" : `ти бачив це ${reviewDaysAgo} ${reviewDaysAgo === 1 ? "день" : reviewDaysAgo < 5 ? "дні" : "днів"} тому`}</>
@@ -116,6 +135,9 @@ export function QuestionSheetBody({
           return (
             <motion.button
               key={`${question.id}-${i}`}
+              ref={(el) => {
+                optionRefs.current[i] = el;
+              }}
               type="button"
               disabled={solved || isTried}
               aria-label={`Відповідь ${letters[i]}: ${opt}${isRight ? " — вірно" : isTried ? " — вже пробував" : ""}`}

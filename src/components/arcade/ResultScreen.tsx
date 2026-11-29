@@ -23,7 +23,6 @@ import {
   FONT_MONO,
   FONT_PIXEL,
   FONT_UI,
-  PixelBurst,
   PrimaryButton,
   SecondaryButton,
   WaveIcon,
@@ -31,6 +30,7 @@ import {
   useCountUp,
 } from "./ui";
 import { sfx } from "./arcadeAudio";
+import { FX_PALETTES, PixelFx } from "../fx/PixelFx";
 
 /**
  * Спільний екран №4 — результат. Тільки тут з'являються XP, біти й Хвиля.
@@ -88,11 +88,15 @@ export function ResultScreen({
 
   return (
     <div className="relative flex h-full flex-col" style={{ fontFamily: FONT_UI }}>
-      {phase >= 2 && (summary.rankUp || summary.waveGoalJustHit) && (
-        <PixelBurst colors={summary.rankUp ? [accent, C.bits, C.xp, "#FFFFFF"] : [C.wave, "#C6F6FF", C.bits]} originY="22%" />
+      {phase >= 2 && (summary.rankUp || summary.waveGoalJustHit || ft === total) && (
+        // піксельні хлопавки: на новий ранг, на ціль Хвилі й на ідеальний раунд.
+        // Стоять на «підлозі» у вільній частині екрана й лежать ПІД картками — текст завжди читається.
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <PixelFx fx="confetti" palette={summary.rankUp ? [accent, ...FX_PALETTES.party.slice(1)] : FX_PALETTES.party} x="50%" y="72%" scale={2} />
+        </div>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-5 [&>*]:shrink-0">
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-5 [&>*]:shrink-0">
         <span className="text-center text-[12px] uppercase tracking-[0.08em]" style={{ fontFamily: FONT_MONO, color: C.muted }}>
           {meta.title} · раунд пройдено
         </span>
@@ -245,7 +249,7 @@ export function ResultScreen({
 
       </div>
 
-      <div className="flex shrink-0 flex-col gap-3 pt-3" style={{ paddingBottom: "calc(64px + env(safe-area-inset-bottom))" }}>
+      <div className="relative z-10 flex shrink-0 flex-col gap-3 pt-3" style={{ paddingBottom: "calc(64px + env(safe-area-inset-bottom))" }}>
         <PrimaryButton onClick={onAgain}>Ще раз</PrimaryButton>
         <SecondaryButton onClick={onRoom}>У кімнату</SecondaryButton>
       </div>

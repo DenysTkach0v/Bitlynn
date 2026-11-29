@@ -7,6 +7,7 @@ import { CATCH_CATEGORIES, CatchCategory } from "../questions";
 import { sfx, haptic } from "../arcadeAudio";
 import { AxoAvatar, CheckIcon, FONT_MONO, FONT_UI, RetryIcon } from "../ui";
 import type { GameProps } from "./types";
+import { FX_PALETTES, PixelFx } from "../../fx/PixelFx";
 
 const SLOTS = 9;
 const NEED = 3; // правильних «уловів» на раунд
@@ -53,6 +54,9 @@ export function CatchGame({ paused, accent, stepsDone, stepsLeft, onStep }: Game
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const rightStreak = useRef(0);
   const caughtRef = useRef(0);
+  // золоті спалахи над спійманими аксолотлями
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([]);
 
   const later = useCallback((fn: () => void, ms: number) => {
     const t = setTimeout(() => {
@@ -125,11 +129,18 @@ export function CatchGame({ paused, accent, stepsDone, stepsLeft, onStep }: Game
     return () => clearInterval(iv);
   }, [paused, roundDone, cat, later, update]);
 
-  const tap = (pop: Pop) => {
+  const tap = (pop: Pop, card: HTMLElement) => {
     if (pop.state !== "up" || paused || roundDone || caughtRef.current >= NEED) return;
     if (pop.right) {
       sfx("catch");
       haptic(10);
+      const grid = gridRef.current;
+      if (grid) {
+        const g = grid.getBoundingClientRect();
+        const c = card.getBoundingClientRect();
+        // the axolotl jumps up to about a third of the card
+        setBursts((b) => [...b, { id: pop.id, x: c.left - g.left + c.width / 2, y: c.top - g.top + c.height * 0.4 }]);
+      }
       update((c) => c.map((p) => (p.id === pop.id ? { ...p, state: "caught" } : p)));
       later(() => update((c) => c.filter((p) => p.id !== pop.id)), 520);
       const next = caughtRef.current + 1;
@@ -193,7 +204,7 @@ export function CatchGame({ paused, accent, stepsDone, stepsLeft, onStep }: Game
         </div>
       </div>
 
-      <div className="relative mt-4 grid min-h-0 flex-1 grid-cols-3 content-start gap-3 touch-manipulation select-none" style={{ maxHeight: 400 }}>
+      <div ref={gridRef} className="relative mt-4 grid min-h-0 flex-1 grid-cols-3 content-start gap-3 touch-manipulation select-none" style={{ maxHeight: 400 }}>
         {Array.from({ length: SLOTS }, (_, slot) => {
           const pop = pops.find((p) => p.slot === slot);
           return (
@@ -202,7 +213,7 @@ export function CatchGame({ paused, accent, stepsDone, stepsLeft, onStep }: Game
               type="button"
               disabled={!pop || pop.state !== "up"}
               aria-label={pop ? `Лови: ${pop.word}` : "Порожня нора"}
-              onClick={() => pop && tap(pop)}
+              onClick={(e) => pop && tap(pop, e.currentTarget)}
               className="arc-card relative h-[112px] overflow-hidden rounded-2xl outline-none"
               style={{ background: "#0B1D22", border: `1px solid ${C.line}` }}
             >
@@ -258,6 +269,19 @@ export function CatchGame({ paused, accent, stepsDone, stepsLeft, onStep }: Game
             </button>
           );
         })}
+
+        {bursts.map((b) => (
+          <PixelFx
+            key={b.id}
+            fx="collect"
+            palette={FX_PALETTES.bits}
+            seed={b.id}
+            x={b.x}
+            y={b.y + 30 * 2}
+            scale={2}
+            onDone={() => setBursts((list) => list.filter((q) => q.id !== b.id))}
+          />
+        ))}
 
         <AnimatePresence>
           {roundDone && (
