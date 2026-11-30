@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { safeStorage } from "@/lib/safeStorage";
 import { persist, createJSONStorage } from "zustand/middleware";
 import {
   GameId,
@@ -295,7 +296,7 @@ export const useArcadeStore = create<ArcadeState>()(
     }),
     {
       name: "bitlynn-mobile-v1",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({
         xp: s.xp,
         bits: s.bits,

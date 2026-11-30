@@ -5,6 +5,7 @@ import { C, HERO_ORDER, RANKS, fmt, rankFor } from "@/components/arcade/tokens";
 import { useArcadeStore } from "@/components/arcade/useArcadeStore";
 import { FONT_MONO } from "@/components/arcade/ui";
 import { sfx } from "@/components/arcade/arcadeAudio";
+import { safeStorage } from "@/lib/safeStorage";
 import { ITEM_NAMES } from "./ShopProfileScreens";
 
 /**
@@ -17,12 +18,12 @@ export function useDevMode() {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("dev") === "1";
-    if (fromUrl) localStorage.setItem(KEY, "1");
-    setOn(fromUrl || localStorage.getItem(KEY) === "1");
+    if (fromUrl) safeStorage.setItem(KEY, "1");
+    setOn(fromUrl || safeStorage.getItem(KEY) === "1");
   }, []);
   const set = (v: boolean) => {
-    if (v) localStorage.setItem(KEY, "1");
-    else localStorage.removeItem(KEY);
+    if (v) safeStorage.setItem(KEY, "1");
+    else safeStorage.removeItem(KEY);
     setOn(v);
   };
   return { on, set };
@@ -121,8 +122,8 @@ export function DevPanel({ onClose }: { onClose: () => void }) {
           style={{ ...btnStyle, color: C.danger }}
           onClick={() => {
             sfx("tap");
-            localStorage.removeItem("bitlynn-mobile-v1");
-            localStorage.removeItem(KEY);
+            safeStorage.removeItem("bitlynn-mobile-v1");
+            safeStorage.removeItem(KEY);
             window.location.href = window.location.pathname;
           }}
         >
