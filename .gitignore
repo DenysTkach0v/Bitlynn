@@ -3,6 +3,7 @@ node_modules/
 
 # результат сборки Next.js (генерируется автоматически)
 .next/
+.next-html/
 out/
 *.tsbuildinfo
 next-env.d.ts
