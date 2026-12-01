@@ -15,6 +15,8 @@ export interface LightSource {
   y: number;
   r: number;
   color: string;
+  /** the moment that switches this source on */
+  beat: string;
 }
 export const ROOM_LIGHTS = capsuleLights as { room: number; darkness: { atZero: number; atFull: number }; sources: LightSource[] };
 export const MAX_LIGHT = ROOM_LIGHTS.sources.length;

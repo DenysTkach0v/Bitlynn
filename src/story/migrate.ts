@@ -12,12 +12,14 @@ const num = (v: unknown, d = 0) => (typeof v === "number" && Number.isFinite(v) 
  * Version history:
  *   0 — no version field (anything saved before versioning)
  *   1 — current shape (types.ts)
+ * `_fromVersion` is where a future step (e.g. 1 → 2) will branch.
  */
-export function migrateStory(saved: unknown, fromVersion: number): StoryState {
+export function migrateStory(saved: unknown, _fromVersion: number): StoryState {
   const base = initialStory();
   if (!saved || typeof saved !== "object") return base;
   const o = saved as Record<string, unknown>;
-  if (fromVersion > STORY_VERSION) return { ...base, ...pick(o) }; // newer save: keep what we understand
+  // A save from a newer app: show what we understand. It is never written back
+  // over (storyStore's storage refuses), so the newer app keeps its data.
   return { ...base, ...pick(o), version: STORY_VERSION };
 }
 

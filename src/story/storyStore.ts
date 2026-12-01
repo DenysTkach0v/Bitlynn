@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { createJSONStorage, persist, StateStorage } from "zustand/middleware";
 import { safeStorage } from "@/lib/safeStorage";
 import { on } from "@/lib/events";
 import { BEATS, MAX_LIGHT } from "./content";
@@ -35,6 +35,30 @@ const stateOf = (s: StoryStore): StoryState => ({
   journal: s.journal,
 });
 
+/** Version of whatever is saved under `key` now (0 when none or unreadable). */
+function savedVersion(key: string): number {
+  try {
+    const v = (JSON.parse(safeStorage.getItem(key) ?? "null") as { version?: unknown } | null)?.version;
+    return typeof v === "number" ? v : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * localStorage that never overwrites a save from a newer app version (e.g. an
+ * old Bitlynn.html opened after a new one): the old app reads what it can and
+ * keeps its changes in memory only, so the newer progress is not lost.
+ */
+const guardedStorage: StateStorage = {
+  getItem: (key) => safeStorage.getItem(key),
+  setItem: (key, value) => {
+    if (savedVersion(key) > STORY_VERSION) return;
+    safeStorage.setItem(key, value);
+  },
+  removeItem: (key) => safeStorage.removeItem(key),
+};
+
 export const useStoryStore = create<StoryStore>()(
   persist(
     (set, get) => ({
@@ -59,7 +83,7 @@ export const useStoryStore = create<StoryStore>()(
     {
       name: STORY_KEY,
       version: STORY_VERSION,
-      storage: createJSONStorage(() => safeStorage),
+      storage: createJSONStorage(() => guardedStorage),
       partialize: stateOf,
       migrate: (saved, fromVersion) => migrateStory(saved, fromVersion) as unknown as StoryStore,
       // a broken save never breaks the app: unknown fields are fixed by migrateStory too

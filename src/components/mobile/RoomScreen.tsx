@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { C, RANKS, fmt, rankIndexFor } from "@/components/arcade/tokens";
 import { useArcadeStore } from "@/components/arcade/useArcadeStore";
@@ -22,6 +22,7 @@ import { PixelChair } from "./PixelChair";
 import { HERO_THEMES } from "@/components/arcade/tokens";
 import { nextBeat, useStoryStore } from "@/story/storyStore";
 import { RoomLights } from "@/story/RoomLights";
+import { ROOM_LIGHTS } from "@/story/content";
 import { StoryScene } from "@/story/StoryScene";
 
 export interface RoomInfo {
@@ -55,24 +56,30 @@ export function RoomScreen({
   const xp = useArcadeStore((s) => s.xp);
   const hero = useArcadeStore((s) => s.hero);
   const myRoom = rankIndexFor(xp); // 0..3
-  const [view, setView] = useState(myRoom);
+  // a story moment waits in the Capsule → the screen opens there (the hero comes along)
+  const [startRoom] = useState(() => (nextBeat(useStoryStore.getState()) ? ROOM_LIGHTS.room : myRoom));
+  const [view, setView] = useState(startRoom);
   /** while the camera pans, both rooms sit side by side on one strip */
   const [pair, setPair] = useState<{ from: number; to: number; dir: 1 | -1 } | null>(null);
   /** which room the hero is standing in (null = he is off-screen) */
-  const [heroRoom, setHeroRoom] = useState<number | null>(myRoom);
+  const [heroRoom, setHeroRoom] = useState<number | null>(startRoom);
   const busy = useRef(false);
   const touch = useRef<number | null>(null);
-  const walker = useRoomWalker(ROOMS[myRoom].hero.x);
+  const walker = useRoomWalker(ROOMS[startRoom].hero.x);
   const scene = useSitScene(walker);
   const [sceneOn, setSceneOn] = useState(false);
   const [travelling, setTravelling] = useState(false);
   // story: the light the room has, and a moment waiting to be shown
   const storyLight = useStoryStore((s) => s.light);
+  const seenBeats = useStoryStore((s) => s.seen);
   const beat = useStoryStore(nextBeat);
   const finishBeat = useStoryStore((s) => s.finish);
-  const showBeat = !!beat && !sceneOn && !travelling && !pair && view === myRoom;
+  // moments play in the room whose light they switch on (the Capsule), whatever the rank
+  const showBeat = !!beat && !sceneOn && !travelling && !pair && view === ROOM_LIGHTS.room;
   // while a moment plays, its new light is already on
-  const light = storyLight + (showBeat && beat ? (beat.sets?.light ?? 0) : 0);
+  const preview = showBeat && beat && !seenBeats.includes(beat.id) ? beat : null;
+  const light = storyLight + (preview?.sets?.light ?? 0);
+  const litBeats = useMemo(() => (preview ? [...seenBeats, preview.id] : seenBeats), [preview, seenBeats]);
   // idle moves only while he simply stands in the room he is shown in
   const idle = useIdle(heroRoom !== null && heroRoom === view && !scene.inBed && !sceneOn && !travelling && !pair);
 
@@ -95,7 +102,7 @@ export function RoomScreen({
    */
   const go = async (d: number) => {
     const n = view + d;
-    if (n < 0 || n >= ROOMS.length || busy.current) return;
+    if (n < 0 || n >= ROOMS.length || busy.current || showBeat) return; // no swiping away from a story moment
     const step = d as 1 | -1;
     const heroHere = view <= myRoom;
     const heroThere = n <= myRoom;
@@ -168,7 +175,7 @@ export function RoomScreen({
       <>
         <Art name={`room${r.id}`} style={{ filter: isLocked ? "grayscale(0.7) brightness(0.45)" : undefined }} />
         <Ambience room={i} still={isLocked} />
-        {!isLocked && <RoomLights room={i} light={light} />}
+        {!isLocked && <RoomLights room={i} light={light} beats={litBeats} />}
         {isLocked && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: "rgba(14,15,19,.8)", border: `1px solid ${C.line}` }}>

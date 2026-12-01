@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTS, BEATS, MAX_LIGHT, SKILLS } from "./content";
+import { ACTS, BEATS, MAX_LIGHT, ROOM_LIGHTS, SKILLS } from "./content";
 import { sceneMs } from "./engine";
 import { skillsMasteredBy } from "@/skills/mastery";
 import { COURSES } from "@/components/learn/courses";
@@ -35,6 +35,13 @@ describe("content JSON is consistent", () => {
   it("there is a light source for every light the moments give", () => {
     const total = BEATS.reduce((n, b) => n + (b.sets?.light ?? 0), 0);
     expect(total).toBeLessThanOrEqual(MAX_LIGHT);
+  });
+
+  it("every moment that gives light switches on its own lamp, one lamp each", () => {
+    const lamps = ROOM_LIGHTS.sources.map((s) => s.beat);
+    expect(new Set(lamps).size).toBe(lamps.length);
+    for (const id of lamps) expect(BEATS.find((b) => b.id === id)?.sets?.light, id).toBe(1);
+    for (const b of BEATS) if (b.sets?.light) expect(lamps, b.id).toContain(b.id);
   });
 
   it("choice ids are unique inside a moment", () => {

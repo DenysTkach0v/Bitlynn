@@ -91,7 +91,7 @@ export function DevPanel({ onClose }: { onClose: () => void }) {
       </div>
 
       {story ? (
-        <StoryDevSection />
+        <StoryDevSection onPlay={() => setOpen(false)} />
       ) : (
         <>
       <span className="text-[12px]" style={{ color: C.muted }}>

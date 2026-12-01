@@ -15,12 +15,18 @@ const btn = "h-11 rounded-xl border px-2 text-[12px] font-semibold outline-none"
  * skillMastered event a lesson sends), show any moment now, set flags,
  * reset the story. Not for kids — only inside DevPanel.
  */
-export function StoryDevSection() {
+export function StoryDevSection({ onPlay }: { onPlay: () => void }) {
   const s = useStoryStore();
   const tap = (fn: () => void) => () => {
     sfx("tap");
     fn();
   };
+  // the scene opens under the panel, so the panel folds away to show it
+  const play = (fn: () => void) =>
+    tap(() => {
+      fn();
+      onPlay();
+    });
   const on = (active: boolean) => ({
     borderColor: active ? "var(--acc)" : C.line,
     background: C.bg,
@@ -38,7 +44,7 @@ export function StoryDevSection() {
       </span>
       <div className="grid grid-cols-3 gap-2">
         {SKILLS.skills.map((k) => (
-          <button key={k.id} type="button" className={btn} style={on(s.mastered.includes(k.id))} onClick={tap(() => emit("skillMastered", { skill: k.id }))}>
+          <button key={k.id} type="button" className={btn} style={on(s.mastered.includes(k.id))} onClick={play(() => emit("skillMastered", { skill: k.id }))}>
             {k.title}
           </button>
         ))}
@@ -49,7 +55,7 @@ export function StoryDevSection() {
       </span>
       <div className="grid grid-cols-3 gap-2">
         {BEATS.map((b) => (
-          <button key={b.id} type="button" className={btn} style={{ ...on(s.forced === b.id), fontFamily: FONT_MONO }} onClick={tap(() => s.devPlay(b.id))}>
+          <button key={b.id} type="button" className={btn} style={{ ...on(s.forced === b.id), fontFamily: FONT_MONO }} onClick={play(() => s.devPlay(b.id))}>
             {s.seen.includes(b.id) ? "✓ " : ""}
             {b.id}
           </button>

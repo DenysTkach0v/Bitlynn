@@ -6,10 +6,12 @@ import { MAX_LIGHT, ROOM_LIGHTS } from "./content";
 
 /**
  * Light layer over the room art (src/content/rooms/capsule-lights.json):
- * the room starts dark, every light the story gives switches on one more
- * source, in file order. Only one background picture — light is a layer.
+ * the room starts dark; each source is switched on by its own moment
+ * (`beat`), so the lamp MIRA talks about is the one that lights up, in any
+ * order. How dark the rest is follows the story's light counter.
+ * Only one background picture — light is a layer.
  */
-export function RoomLights({ room, light }: { room: number; light: number }) {
+export function RoomLights({ room, light, beats }: { room: number; light: number; beats: readonly string[] }) {
   if (room !== ROOM_LIGHTS.room) return null;
   const lit = Math.max(0, Math.min(MAX_LIGHT, light));
   const { atZero, atFull } = ROOM_LIGHTS.darkness;
@@ -18,7 +20,7 @@ export function RoomLights({ room, light }: { room: number; light: number }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <motion.div className="absolute inset-0" style={{ background: "#05060A" }} animate={{ opacity: dark }} transition={{ duration: 1.2, ease: "easeOut" }} />
-      {ROOM_LIGHTS.sources.slice(0, lit).map((s) => (
+      {ROOM_LIGHTS.sources.filter((s) => beats.includes(s.beat)).map((s) => (
         <motion.span
           key={s.id}
           className="absolute rounded-full"

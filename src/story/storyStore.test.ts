@@ -58,6 +58,17 @@ describe("story store", () => {
     expect(st()).toMatchObject({ version: STORY_VERSION, seen: ["a1_power"], light: 1, mastered: ["sequence_basic"], journal: [], curiosity: 0 });
   });
 
+  it("a save from a newer app is read but never overwritten by this older app", async () => {
+    const newer = JSON.stringify({ state: { seen: ["a1_power"], light: 1, mastered: ["sequence_basic"], act2: { x: 1 } }, version: STORY_VERSION + 1 });
+    safeStorage.setItem(STORY_KEY, newer);
+    await useStoryStore.persist.rehydrate();
+    expect(st()).toMatchObject({ seen: ["a1_power"], light: 1 });
+    st().masterSkill("loops_basic"); // a change in this session stays in memory
+    expect(st().mastered).toContain("loops_basic");
+    expect(safeStorage.getItem(STORY_KEY)).toBe(newer);
+    safeStorage.removeItem(STORY_KEY);
+  });
+
   it("a broken save does not crash and falls back to a fresh story", async () => {
     safeStorage.setItem(STORY_KEY, "{not json");
     await useStoryStore.persist.rehydrate();
