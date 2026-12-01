@@ -6,6 +6,8 @@ import { useArcadeStore } from "@/components/arcade/useArcadeStore";
 import { FONT_MONO } from "@/components/arcade/ui";
 import { sfx } from "@/components/arcade/arcadeAudio";
 import { safeStorage } from "@/lib/safeStorage";
+import { StoryDevSection } from "@/story/StoryDevSection";
+import { STORY_KEY } from "@/story/storyStore";
 import { ITEM_NAMES } from "./ShopProfileScreens";
 
 /**
@@ -46,6 +48,7 @@ export function DevPanel({ onClose }: { onClose: () => void }) {
   const xp = useArcadeStore((s) => s.xp);
   const bits = useArcadeStore((s) => s.bits);
   const [open, setOpen] = useState(true);
+  const [story, setStory] = useState(false);
 
   const set = (patch: Partial<ReturnType<typeof useArcadeStore.getState>>) => {
     sfx("tap");
@@ -78,6 +81,19 @@ export function DevPanel({ onClose }: { onClose: () => void }) {
         </span>
       </div>
 
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" className={btn} style={{ ...btnStyle, borderColor: story ? C.line : "var(--acc)" }} onClick={() => setStory(false)}>
+          Прогрес
+        </button>
+        <button type="button" className={btn} style={{ ...btnStyle, borderColor: story ? "var(--acc)" : C.line }} onClick={() => setStory(true)}>
+          Сюжет
+        </button>
+      </div>
+
+      {story ? (
+        <StoryDevSection />
+      ) : (
+        <>
       <span className="text-[12px]" style={{ color: C.muted }}>
         Ранг (відкриває кімнати й ігри)
       </span>
@@ -123,6 +139,7 @@ export function DevPanel({ onClose }: { onClose: () => void }) {
           onClick={() => {
             sfx("tap");
             safeStorage.removeItem("bitlynn-mobile-v1");
+            safeStorage.removeItem(STORY_KEY);
             safeStorage.removeItem(KEY);
             window.location.href = window.location.pathname;
           }}
@@ -130,6 +147,8 @@ export function DevPanel({ onClose }: { onClose: () => void }) {
           Скинути прогрес
         </button>
       </div>
+        </>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         <button type="button" className={btn} style={btnStyle} onClick={() => setOpen(false)}>

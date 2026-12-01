@@ -151,6 +151,7 @@ flowchart TD
 - `src/story/content.ts` — читає JSON з `src/content/`; `types.ts` — формат моментів і стану.
 - `src/story/RoomLights.tsx` — темрява й джерела світла поверх малюнка Капсули.
 - `src/story/StoryScene.tsx` — сцена МІРИ або Лінн поверх кімнати.
+- `src/story/StoryDevSection.tsx` — вкладка «Сюжет» у панелі розробника (`?dev=1`).
 - `*.test.ts` поруч із кодом — тести, запуск `npm test`.
 
 **`tools/build-html.mjs`** — збирає `Bitlynn.html`.
