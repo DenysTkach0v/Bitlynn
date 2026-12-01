@@ -16,6 +16,7 @@ import { ArcadeScreen, LearnScreen } from "./LearnArcadeScreens";
 import { LessonScreen } from "@/components/learn/LessonScreen";
 import { ProfileScreen, ShopScreen } from "./ShopProfileScreens";
 import { DevPanel, useDevMode, useSecretTaps } from "./DevPanel";
+import { connectStory } from "@/story/storyStore";
 
 type Route =
   | { name: "room" }
@@ -45,6 +46,8 @@ export function MobileApp() {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => setHydrated(true), []);
+  // the story engine listens to lessons and rooms (they only emit events)
+  useEffect(() => connectStory(), []);
   const dev = useDevMode();
   const rankTap = useSecretTaps(() => dev.set(!dev.on));
 

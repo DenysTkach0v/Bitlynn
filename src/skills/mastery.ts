@@ -1,4 +1,12 @@
-import { SKILLS } from "./content";
+import skillsJson from "@/content/skills.json";
+
+export interface SkillDef {
+  id: string;
+  title: string;
+  /** any of these lessons can master the skill */
+  lessons: string[];
+}
+export const SKILLS = skillsJson as { version: number; masteryMinFirstTry: number; skills: SkillDef[] };
 
 /**
  * Which skills a finished lesson masters. Rule (src/content/skills.json):

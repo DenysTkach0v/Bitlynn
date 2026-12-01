@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ACTS, BEATS, MAX_LIGHT, SKILLS } from "./content";
 import { sceneMs } from "./engine";
-import { skillsMasteredBy } from "./mastery";
+import { skillsMasteredBy } from "@/skills/mastery";
 import { COURSES } from "@/components/learn/courses";
 import { SCENE_MAX_MS, Trigger } from "./types";
 

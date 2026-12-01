@@ -7,6 +7,8 @@ import { useArcadeStore } from "@/components/arcade/useArcadeStore";
 import { BitIcon, CheckIcon, FONT_MONO, PixelBurst, XpIcon } from "@/components/arcade/ui";
 import { haptic, sfx } from "@/components/arcade/arcadeAudio";
 import { BackChevron, Cta, SquareButton } from "@/components/mobile/kit";
+import { emit } from "@/lib/events";
+import { skillsMasteredBy } from "@/skills/mastery";
 import { findLesson } from "./courses";
 import { LESSON_REWARD, PracticeQuestion, TheoryCard } from "./lessonTypes";
 import { CodeScheme, Scheme } from "./Scheme";
@@ -66,6 +68,10 @@ export function LessonScreen({ id, onBack, onOpen }: { id: string; onBack: () =>
     busy.current = true;
     setTimeout(() => (busy.current = false), 250);
     const nextIdx = idx + 1;
+    if (steps[nextIdx]?.kind === "done") {
+      // the lesson only announces mastered skills; it knows nothing about the story
+      for (const skill of skillsMasteredBy(lesson.id, correct, practiceCount)) emit("skillMastered", { skill });
+    }
     if (steps[nextIdx]?.kind === "done" && !result) {
       const r = completeLesson(lesson.id, LESSON_REWARD);
       setResult(r);
