@@ -47,6 +47,7 @@ export function LessonScreen({ id, onBack, onOpen }: { id: string; onBack: () =>
   const [idx, setIdx] = useState(0);
   const [picks, setPicks] = useState<Record<number, number>>({});
   const [result, setResult] = useState<{ firstTime: boolean } | null>(null);
+  const [firstTry, setFirstTry] = useState<number | null>(null); // right answers on the first pass
   const scroller = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
 
@@ -68,13 +69,13 @@ export function LessonScreen({ id, onBack, onOpen }: { id: string; onBack: () =>
     busy.current = true;
     setTimeout(() => (busy.current = false), 250);
     const nextIdx = idx + 1;
-    if (steps[nextIdx]?.kind === "done") {
-      // the lesson only announces mastered skills; it knows nothing about the story
-      for (const skill of skillsMasteredBy(lesson.id, correct, practiceCount)) emit("skillMastered", { skill });
-    }
     if (steps[nextIdx]?.kind === "done" && !result) {
+      // Only the first pass counts: a practice retry shows the right answers, so it is not a first try.
+      // The lesson only announces mastered skills; it knows nothing about the story.
+      for (const skill of skillsMasteredBy(lesson.id, correct, practiceCount)) emit("skillMastered", { skill });
       const r = completeLesson(lesson.id, LESSON_REWARD);
       setResult(r);
+      setFirstTry(correct);
       sfx(r.firstTime ? "rankup" : "pearl");
       haptic(12);
     } else {
@@ -213,7 +214,7 @@ export function LessonScreen({ id, onBack, onOpen }: { id: string; onBack: () =>
                 </motion.span>
                 <h2 className="m-0 text-[24px] font-bold">Урок пройдено!</h2>
                 <p className="m-0 text-[15px]" style={{ color: C.muted }}>
-                  Правильно з першої спроби: <b style={{ color: C.text, fontFamily: FONT_MONO }}>{correct} з {practiceCount}</b>
+                  Правильно з першої спроби: <b style={{ color: C.text, fontFamily: FONT_MONO }}>{firstTry ?? correct} з {practiceCount}</b>
                 </p>
                 {result?.firstTime ? (
                   <div className="flex gap-2">
