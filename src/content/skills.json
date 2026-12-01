@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "masteryMinFirstTry": 2,
+  "skills": [
+    { "id": "sequence_basic", "title": "Послідовність", "lessons": ["lg-02"] },
+    { "id": "loops_basic", "title": "Цикли", "lessons": ["lg-09", "lg-10"] },
+    { "id": "conditions_basic", "title": "Умови", "lessons": ["lg-03", "lg-04"] },
+    { "id": "debug_basic", "title": "Пошук помилок", "lessons": ["lg-18"] },
+    { "id": "variables_basic", "title": "Змінні", "lessons": ["lg-12"] }
+  ]
+}
