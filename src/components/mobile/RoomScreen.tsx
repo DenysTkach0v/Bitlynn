@@ -20,6 +20,9 @@ import { tween } from "./tween";
 import { loop } from "./loop";
 import { PixelChair } from "./PixelChair";
 import { HERO_THEMES } from "@/components/arcade/tokens";
+import { nextBeat, useStoryStore } from "@/story/storyStore";
+import { RoomLights } from "@/story/RoomLights";
+import { StoryScene } from "@/story/StoryScene";
 
 export interface RoomInfo {
   id: number;
@@ -63,6 +66,13 @@ export function RoomScreen({
   const scene = useSitScene(walker);
   const [sceneOn, setSceneOn] = useState(false);
   const [travelling, setTravelling] = useState(false);
+  // story: the light the room has, and a moment waiting to be shown
+  const storyLight = useStoryStore((s) => s.light);
+  const beat = useStoryStore(nextBeat);
+  const finishBeat = useStoryStore((s) => s.finish);
+  const showBeat = !!beat && !sceneOn && !travelling && !pair && view === myRoom;
+  // while a moment plays, its new light is already on
+  const light = storyLight + (showBeat && beat ? (beat.sets?.light ?? 0) : 0);
   // idle moves only while he simply stands in the room he is shown in
   const idle = useIdle(heroRoom !== null && heroRoom === view && !scene.inBed && !sceneOn && !travelling && !pair);
 
@@ -158,6 +168,7 @@ export function RoomScreen({
       <>
         <Art name={`room${r.id}`} style={{ filter: isLocked ? "grayscale(0.7) brightness(0.45)" : undefined }} />
         <Ambience room={i} still={isLocked} />
+        {!isLocked && <RoomLights room={i} light={light} />}
         {isLocked && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: "rgba(14,15,19,.8)", border: `1px solid ${C.line}` }}>
@@ -409,6 +420,13 @@ export function RoomScreen({
       <span className="absolute left-0 right-0 top-[744px] text-center text-[12px]" style={{ color: C.muted }}>
         свайп ← → по кімнатах
       </span>
+
+      {/* a story moment: +1 light and a short scene, always skippable */}
+      <AnimatePresence>
+        {showBeat && beat && (
+          <StoryScene key={beat.id} beat={beat} onDone={(r) => finishBeat(beat.id, r)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
