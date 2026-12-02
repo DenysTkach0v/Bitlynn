@@ -1,11 +1,16 @@
 {
-  "version": 1,
+  "version": 2,
   "masteryMinFirstTry": 2,
+  "note": "Навичка засвоєна, коли в одному з її уроків щонайменше masteryMinFirstTry відповідей правильні з першої спроби. since — з якої версії збереження сюжету навичка є: уроки, пройдені раніше, зараховуються їй один раз при оновленні.",
   "skills": [
     { "id": "sequence_basic", "title": "Послідовність", "lessons": ["lg-02"] },
-    { "id": "loops_basic", "title": "Цикли", "lessons": ["lg-09", "lg-10"] },
+    { "id": "loops_basic", "title": "Цикли", "lessons": ["lg-09", "py-12"] },
     { "id": "conditions_basic", "title": "Умови", "lessons": ["lg-03", "lg-04"] },
     { "id": "debug_basic", "title": "Пошук помилок", "lessons": ["lg-18"] },
-    { "id": "variables_basic", "title": "Змінні", "lessons": ["lg-12"] }
+    { "id": "variables_basic", "title": "Змінні", "lessons": ["lg-12"] },
+    { "id": "logic_operators", "title": "І, АБО, НЕ", "lessons": ["lg-08", "py-11"], "since": 2 },
+    { "id": "lists_basic", "title": "Списки", "lessons": ["py-14", "py-15", "py-16"], "since": 2 },
+    { "id": "loops_while", "title": "Цикл «поки»", "lessons": ["lg-10", "py-13"], "since": 2 },
+    { "id": "functions_basic", "title": "Функції", "lessons": ["py-17", "py-18"], "since": 2 }
   ]
 }

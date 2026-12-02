@@ -8,8 +8,20 @@
  */
 import { DEFAULT_LINE_MS, STORY_VERSION, StoryBeat, StorySets, StoryState, Trigger } from "./types";
 
-export function initialStory(): StoryState {
-  return { version: STORY_VERSION, act: 1, seen: [], flags: [], aiTrust: 0, curiosity: 0, light: 0, mastered: [], roomEvents: [], journal: [] };
+export function initialStory(seed = 0): StoryState {
+  return {
+    version: STORY_VERSION,
+    act: 1,
+    seen: [],
+    flags: [],
+    aiTrust: 0,
+    curiosity: 0,
+    light: 0,
+    mastered: [],
+    roomEvents: [],
+    journal: [],
+    events: { seed, session: 0, last: {}, playedOnce: [] },
+  };
 }
 
 export function triggerMet(t: Trigger, s: Pick<StoryState, "mastered" | "roomEvents">): boolean {

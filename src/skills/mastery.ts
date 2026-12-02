@@ -5,6 +5,8 @@ export interface SkillDef {
   title: string;
   /** any of these lessons can master the skill */
   lessons: string[];
+  /** story save version that added this skill; lessons finished before it are credited once (storyStore) */
+  since?: number;
 }
 export const SKILLS = skillsJson as { version: number; masteryMinFirstTry: number; skills: SkillDef[] };
 

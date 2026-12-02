@@ -1,0 +1,51 @@
+{
+  "act": 2,
+  "title": "Акт 2. Тиха студія",
+  "room": 1,
+  "note": "ЧЕРНЕТКА текстів сцен — власник поправить. Сцена ≤ 30 с: рядків × lineMs. Студія відкривається рангом; момент a2_studio чекає, доки дитина туди зайде.",
+  "beats": [
+    {
+      "id": "a2_studio",
+      "act": 2,
+      "trigger": { "roomEvent": "enter_studio" },
+      "requires": { "flags": ["act1_done"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["Це Студія. Тут хтось майстрував пристрої.", "Живлення є, але все спить. Розбудимо її разом?"] },
+      "sets": { "flags": ["studio_open"] }
+    },
+    {
+      "id": "a2_logic",
+      "act": 2,
+      "trigger": { "skillMastered": "logic_operators" },
+      "requires": { "flags": ["studio_open"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["Фільтр вмикається, якщо є струм І вода каламутна.", "Обидві умови правдиві — вмикаю! Акваріум засвітився."] },
+      "sets": { "light": 1, "flags": ["filter_on"] }
+    },
+    {
+      "id": "a2_lists",
+      "act": 2,
+      "trigger": { "skillMastered": "lists_basic" },
+      "requires": { "flags": ["studio_open"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["На полиці список: [\"книги\", \"датчик\", \"записка\"].", "Елемент з індексом 2 — записка. Рахуємо з нуля!"] },
+      "sets": { "light": 1, "flags": ["found_note"] }
+    },
+    {
+      "id": "a2_note",
+      "act": 2,
+      "trigger": { "skillMastered": "lists_basic" },
+      "requires": { "flags": ["found_note"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["Записка підписана: «А.»", "«Присипляю Купол на час шторму. МІРО, бережи Лінна.»", "Я… цього не пам’ятала."] },
+      "choice": [
+        { "id": "who_is_a", "label": "Хто така А.?", "sets": { "curiosity": 1, "flags": ["asked_ada"] } },
+        { "id": "together", "label": "Разом розберемося", "sets": { "aiTrust": 1 } }
+      ]
+    },
+    {
+      "id": "a2_done",
+      "act": 2,
+      "trigger": { "allOf": [{ "skillMastered": "logic_operators" }, { "skillMastered": "lists_basic" }] },
+      "requires": { "flags": ["filter_on", "found_note"] },
+      "scene": { "speaker": "linn", "lineMs": 4000, "lines": ["Студія світиться! Мені тут подобається.", "Нагорі, в лофті, щось клацає. Цікаво, що там?"] },
+      "sets": { "flags": ["act2_done"], "aiTrust": 1 }
+    }
+  ]
+}

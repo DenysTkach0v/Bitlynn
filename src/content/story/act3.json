@@ -1,0 +1,48 @@
+{
+  "act": 3,
+  "title": "Акт 3. Dev-лофт і сигнал з Купола",
+  "room": 2,
+  "note": "ЧЕРНЕТКА текстів сцен — власник поправить. Сцена ≤ 30 с: рядків × lineMs. Сцени грають у Dev-лофті; a3_functions вмикає світло в Куполі.",
+  "beats": [
+    {
+      "id": "a3_loft",
+      "act": 3,
+      "trigger": { "roomEvent": "enter_loft" },
+      "requires": { "flags": ["act2_done"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["Це Dev-лофт — робоче місце Ади.", "Ось програма пробудження. Вона мала ввімкнути Купол."] },
+      "sets": { "flags": ["loft_open"] }
+    },
+    {
+      "id": "a3_while",
+      "act": 3,
+      "trigger": { "skillMastered": "loops_while" },
+      "requires": { "flags": ["loft_open"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["«Поки шторм — чекай». Але змінну «шторм» у циклі ніхто не оновлював.", "Шторм давно минув, а цикл крутився далі. Цей рядок написала я."] },
+      "choice": [
+        { "id": "mistakes_ok", "label": "Помилятися — нормально", "sets": { "aiTrust": 1 } },
+        { "id": "how_fix", "label": "А як це виправити?", "sets": { "curiosity": 1 } }
+      ],
+      "sets": { "light": 1, "flags": ["mira_bug_found"] }
+    },
+    {
+      "id": "a3_functions",
+      "act": 3,
+      "trigger": { "skillMastered": "functions_basic" },
+      "requires": { "flags": ["loft_open", "mira_bug_found"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["Функція прокинутись() — один виклик замість десяти кроків.", "Цикл виправлено. Викликаю… Купол прокидається!"] },
+      "sets": { "light": 1, "flags": ["dome_awake"], "aiTrust": 1 }
+    },
+    {
+      "id": "a3_signal",
+      "act": 3,
+      "trigger": { "allOf": [{ "skillMastered": "loops_while" }, { "skillMastered": "functions_basic" }] },
+      "requires": { "flags": ["dome_awake"] },
+      "scene": { "speaker": "linn", "lineMs": 4000, "lines": ["Дивись! Нагорі хтось блимає ліхтариком у відповідь.", "МІРА розшифрувала: «Дякую! Ще побачимося». Це Ада!"] },
+      "choice": [
+        { "id": "what_else", "label": "Що вона ще сказала?", "sets": { "curiosity": 1 } },
+        { "id": "say_hi", "label": "Передай їй привіт", "sets": { "aiTrust": 1 } }
+      ],
+      "sets": { "flags": ["act3_done"] }
+    }
+  ]
+}

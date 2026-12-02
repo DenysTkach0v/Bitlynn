@@ -6,7 +6,7 @@ import { C } from "@/components/arcade/tokens";
 import { FONT_MONO } from "@/components/arcade/ui";
 import { haptic, sfx } from "@/components/arcade/arcadeAudio";
 import { Cta } from "@/components/mobile/kit";
-import { DEFAULT_LINE_MS, SCENE_MAX_MS, StoryBeat } from "./types";
+import { DEFAULT_LINE_MS, SCENE_MAX_MS, StoryChoice, StoryScene as SceneDef } from "./types";
 
 const SPEAKER = { mira: "МІРА · ШІ лабораторії", linn: "Лінн" };
 
@@ -16,7 +16,7 @@ const SPEAKER = { mira: "МІРА · ШІ лабораторії", linn: "Лін
  * SCENE_MAX_MS — then it closes by itself as watched. Skipped moments still
  * give their light and are kept in the finds journal (storyStore.finish).
  */
-export function StoryScene({ beat, onDone }: { beat: StoryBeat; onDone: (r: { skipped: boolean; choiceId?: string }) => void }) {
+export function StoryScene({ beat, onDone }: { beat: { id: string; scene: SceneDef; choice?: StoryChoice[] }; onDone: (r: { skipped: boolean; choiceId?: string }) => void }) {
   const [line, setLine] = useState(0);
   const done = useRef(false);
   const lines = beat.scene.lines;
