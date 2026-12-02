@@ -94,8 +94,10 @@ flowchart TD
 | піксельні ефекти та їхні кольори | `src/components/fx/PixelFx.tsx` |
 | назву сторінки, шрифти | `src/app/layout.tsx` |
 | які уроки дають навичку і скільки треба відповісти з першої спроби | `src/content/skills.json` |
-| тексти сцен МІРИ, вибір, що вмикає момент і коли він настає | `src/content/story/act1.json` |
-| де в Капсулі загоряється світло, колір, наскільки темно на старті | `src/content/rooms/capsule-lights.json` |
+| тексти сцен МІРИ, вибір, що вмикає момент і коли він настає | `src/content/story/act1.json`, `act2.json`, `act3.json` |
+| у якій кімнаті грають сцени акту | поле `room` угорі файлу акту (0 Капсула, 1 Студія, 2 Dev-лофт, 3 Купол) |
+| де в кімнаті загоряється світло, колір, який момент його вмикає, наскільки темно на старті | `src/content/rooms/room-lights.json` |
+| випадкові події: тексти, кімната, як часто, пауза між повторами, шанс кімнати | `src/content/events/room-events.json` |
 | як виглядає сцена (картка, «Пропустити», ліміт 30 с) | `src/story/StoryScene.tsx` |
 
 Файли з назвами на кшталт `…Config.ts`, `sitScene.ts`, `roomMotion.ts` зроблені саме для того, щоб
@@ -149,8 +151,9 @@ flowchart TD
 - `src/story/storyStore.ts` — стан сюжету (`bitlynn-story-v1` у localStorage, з номером версії).
 - `src/story/migrate.ts` — як старе збереження перетворюється на нове.
 - `src/story/content.ts` — читає JSON з `src/content/`; `types.ts` — формат моментів і стану.
-- `src/story/RoomLights.tsx` — темрява й джерела світла поверх малюнка Капсули.
-- `src/story/StoryScene.tsx` — сцена МІРИ або Лінн поверх кімнати.
+- `src/story/randomEvents.ts` — випадкові події: хто може статися, вибір події, пауза між повторами (у запусках, без годинника).
+- `src/story/RoomLights.tsx` — темрява й джерела світла поверх малюнка кожної кімнати.
+- `src/story/StoryScene.tsx` — сцена МІРИ або Лінн поверх кімнати (і для моментів, і для випадкових подій).
 - `src/story/StoryDevSection.tsx` — вкладка «Сюжет» у панелі розробника (`?dev=1`).
 - `*.test.ts` поруч із кодом — тести, запуск `npm test`.
 
