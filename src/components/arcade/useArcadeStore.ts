@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { safeStorage } from "@/lib/safeStorage";
 import { persist, createJSONStorage } from "zustand/middleware";
 import {
   GameId,
@@ -105,6 +106,8 @@ interface ArcadeState {
   best: Partial<Record<GameId, number>>;
   sessions: number;
   soundOn: boolean;
+  /** ids of lessons («Навчання») finished at least once */
+  lessonsDone: string[];
 
   /** partial = «Почати знову» mid-round: answered steps still count, no round bonus. */
   finishSession: (game: GameId, steps: StepResult[], opts?: { partial?: boolean }) => SessionSummary;
@@ -115,6 +118,8 @@ interface ArcadeState {
   setSound: (on: boolean) => void;
   setDirection: (d: Direction) => void;
   buyItem: (id: string, price: number) => "ok" | "no-bits" | "owned";
+  /** marks a lesson done; the reward is paid only the first time */
+  completeLesson: (id: string, reward: { xp: number; bits: number }) => { firstTime: boolean };
 }
 
 /* ───────────────────────── store ───────────────────────── */
@@ -139,6 +144,7 @@ export const useArcadeStore = create<ArcadeState>()(
       best: {},
       sessions: 0,
       soundOn: true,
+      lessonsDone: [],
 
       finishSession: (game, steps, opts) => {
         const partial = !!opts?.partial;
@@ -280,10 +286,17 @@ export const useArcadeStore = create<ArcadeState>()(
         set({ bits: s.bits - price, ownedItems: [...s.ownedItems, id] });
         return "ok";
       },
+
+      completeLesson: (id, reward) => {
+        const s = get();
+        if (s.lessonsDone.includes(id)) return { firstTime: false };
+        set({ lessonsDone: [...s.lessonsDone, id], xp: s.xp + reward.xp, bits: s.bits + reward.bits });
+        return { firstTime: true };
+      },
     }),
     {
       name: "bitlynn-mobile-v1",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({
         xp: s.xp,
         bits: s.bits,
@@ -300,6 +313,7 @@ export const useArcadeStore = create<ArcadeState>()(
         best: s.best,
         sessions: s.sessions,
         soundOn: s.soundOn,
+        lessonsDone: s.lessonsDone,
       }),
     }
   )

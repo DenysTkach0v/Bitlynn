@@ -13,14 +13,17 @@ import { RoomScreen } from "./RoomScreen";
 import { DeskScreen } from "./DeskScreen";
 import { BitOSScreen } from "./BitOSScreen";
 import { ArcadeScreen, LearnScreen } from "./LearnArcadeScreens";
+import { LessonScreen } from "@/components/learn/LessonScreen";
 import { ProfileScreen, ShopScreen } from "./ShopProfileScreens";
 import { DevPanel, useDevMode, useSecretTaps } from "./DevPanel";
+import { connectStory } from "@/story/storyStore";
 
 type Route =
   | { name: "room" }
   | { name: "desk" }
   | { name: "pc" }
   | { name: "learn" }
+  | { name: "lesson"; id: string }
   | { name: "arcade" }
   | { name: "shop"; tab: number; from: "room" | "pc" }
   | { name: "profile" }
@@ -29,7 +32,7 @@ type Route =
   | { name: "game"; game: GameId; key: number };
 
 /** How each move feels: going deeper zooms in, coming back zooms out, side moves slide. */
-const DEPTH: Record<Route["name"], number> = { room: 0, desk: 1, pc: 2, learn: 3, arcade: 3, shop: 3, profile: 3, wave: 3, rules: 4, game: 4 };
+const DEPTH: Record<Route["name"], number> = { room: 0, desk: 1, pc: 2, learn: 3, lesson: 4, arcade: 3, shop: 3, profile: 3, wave: 3, rules: 4, game: 4 };
 
 /**
  * Bitlynn mobile demo (canvas «Мобільна версія 4.0»):
@@ -43,6 +46,8 @@ export function MobileApp() {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => setHydrated(true), []);
+  // the story engine listens to lessons and rooms (they only emit events)
+  useEffect(() => connectStory(), []);
   const dev = useDevMode();
   const rankTap = useSecretTaps(() => dev.set(!dev.on));
 
@@ -51,7 +56,7 @@ export function MobileApp() {
     setRoute(r);
   };
   const deeper = DEPTH[route.name] >= prevDepth;
-  const key = route.name === "game" ? `game-${route.key}` : route.name;
+  const key = route.name === "game" ? `game-${route.key}` : route.name === "lesson" ? `lesson-${route.id}` : route.name;
   const play = (game: GameId) => go({ name: "game", game, key: Date.now() });
 
   if (!hydrated) return <Stage style={themeVars(hero)}>{null}</Stage>;
@@ -77,7 +82,8 @@ export function MobileApp() {
               onOpen={(app) => (app === "shop" ? go({ name: "shop", tab: 0, from: "pc" }) : go({ name: app }))}
             />
           )}
-          {route.name === "learn" && <LearnScreen onBack={() => go({ name: "pc" })} onPlay={() => go({ name: "arcade" })} />}
+          {route.name === "learn" && <LearnScreen onBack={() => go({ name: "pc" })} onPlay={() => go({ name: "arcade" })} onLesson={(id) => go({ name: "lesson", id })} />}
+          {route.name === "lesson" && <LessonScreen id={route.id} onBack={() => go({ name: "learn" })} onOpen={(id) => go({ name: "lesson", id })} />}
           {route.name === "arcade" && <ArcadeScreen onBack={() => go({ name: "pc" })} onPlay={play} onLearn={() => go({ name: "learn" })} />}
           {route.name === "shop" && <ShopScreen initialTab={route.tab} onBack={() => go({ name: route.from })} />}
           {route.name === "profile" && (

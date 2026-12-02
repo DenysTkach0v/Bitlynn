@@ -1,0 +1,66 @@
+{
+  "act": 1,
+  "title": "Акт 1. Темна капсула",
+  "note": "ЧЕРНЕТКА текстів сцен — власник поправить. Сцена ≤ 30 с: рядків × lineMs.",
+  "beats": [
+    {
+      "id": "a1_power",
+      "act": 1,
+      "trigger": { "skillMastered": "sequence_basic" },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["Живлення сектора відновлено — бо ти виконав кроки по черзі.", "Перша лампа світить. Капсула прокидається."] },
+      "sets": { "light": 1, "flags": ["sector_power"], "aiTrust": 1 }
+    },
+    {
+      "id": "a1_window",
+      "act": 1,
+      "trigger": { "skillMastered": "loops_basic" },
+      "requires": { "flags": ["sector_power"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["Цикл повторив сигнал — і вікно засвітилось.", "Бачиш, як ліниво пливуть рибки?"] },
+      "choice": [
+        { "id": "ask_fish", "label": "Хто там пливе?", "sets": { "curiosity": 1 } },
+        { "id": "thanks", "label": "Дякую, МІРО", "sets": { "aiTrust": 1 } }
+      ],
+      "sets": { "light": 1 }
+    },
+    {
+      "id": "a1_monitor",
+      "act": 1,
+      "trigger": { "skillMastered": "conditions_basic" },
+      "requires": { "flags": ["sector_power"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["Якщо є струм — монітор вмикається. Умова виконана!", "Тепер я можу показувати тобі схеми."] },
+      "sets": { "light": 1, "flags": ["monitor_on"] }
+    },
+    {
+      "id": "a1_bedlamp",
+      "act": 1,
+      "trigger": { "skillMastered": "debug_basic" },
+      "requires": { "flags": ["sector_power"] },
+      "scene": { "speaker": "linn", "lineMs": 4000, "lines": ["Нічник мигав через помилку в схемі.", "Ти знайшов баг — і світло стало рівним."] },
+      "sets": { "light": 1, "curiosity": 1 }
+    },
+    {
+      "id": "a1_floor",
+      "act": 1,
+      "trigger": { "skillMastered": "variables_basic" },
+      "requires": { "flags": ["sector_power"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["Змінна запам’ятала яскравість — підсвітка підлоги ввімкнена.", "Вона не забуде, навіть коли ти підеш відпочити."] },
+      "sets": { "light": 1 }
+    },
+    {
+      "id": "a1_all_lit",
+      "act": 1,
+      "trigger": {
+        "allOf": [
+          { "skillMastered": "sequence_basic" },
+          { "skillMastered": "loops_basic" },
+          { "skillMastered": "conditions_basic" },
+          { "skillMastered": "debug_basic" },
+          { "skillMastered": "variables_basic" }
+        ]
+      },
+      "requires": { "flags": ["sector_power", "monitor_on"] },
+      "scene": { "speaker": "mira", "lineMs": 4000, "lines": ["Капсула світиться вся.", "Цей сектор знову живий — завдяки тобі."] },
+      "sets": { "flags": ["act1_done"], "aiTrust": 1 }
+    }
+  ]
+}
