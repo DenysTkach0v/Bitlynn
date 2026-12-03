@@ -18,8 +18,9 @@ function windowBox(w: WindowShape) {
 /**
  * Background life of a room: bubbles rising behind the windows and a softly
  * breathing lamp light. Pure CSS animation (cheap), drawn over the room art.
+ * `lamps={false}` hides the lamp light (a room that is still grey and dark).
  */
-export function Ambience({ room, still }: { room: number; still?: boolean }) {
+export function Ambience({ room, still, lamps = true }: { room: number; still?: boolean; lamps?: boolean }) {
   const cfg = AMBIENCE[room];
   const bubbles = useMemo(
     () =>
@@ -45,7 +46,8 @@ export function Ambience({ room, still }: { room: number; still?: boolean }) {
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {cfg.lamps.map((l, i) => (
+      {lamps &&
+        cfg.lamps.map((l, i) => (
         <span
           key={`lamp${i}`}
           className="bl-lamp absolute rounded-full"

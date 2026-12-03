@@ -22,7 +22,7 @@ import { PixelChair } from "./PixelChair";
 import { HERO_THEMES } from "@/components/arcade/tokens";
 import { currentRoomEvent, nextBeat, startSession, useStoryStore } from "@/story/storyStore";
 import { RoomLights } from "@/story/RoomLights";
-import { beatRoom, enterEvent, roomIndex } from "@/story/content";
+import { beatRoom, enterEvent, litShare, roomIndex } from "@/story/content";
 import { StoryScene } from "@/story/StoryScene";
 
 export interface RoomInfo {
@@ -192,8 +192,8 @@ export function RoomScreen({
     return (
       <>
         <Art name={`room${r.id}`} style={{ filter: isLocked ? "grayscale(0.7) brightness(0.45)" : undefined }} />
-        <Ambience room={i} still={isLocked} />
-        {!isLocked && <RoomLights room={i} beats={litBeats} />}
+        <Ambience room={i} still={isLocked} lamps={litShare(i, litBeats) >= 1} />
+        {!isLocked && <RoomLights room={i} beats={litBeats} fresh={preview?.id} />}
         {isLocked && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: "rgba(14,15,19,.8)", border: `1px solid ${C.line}` }}>

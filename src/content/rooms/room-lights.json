@@ -1,23 +1,23 @@
 {
-  "note": "Світло в кімнатах. Кожна кімната на старті темна. Кожне джерело вмикає свій момент сюжету (beat). Координати — пікселі картинки кімнати 390×330. darkness кімнати: atZero — темрява без жодного світла (у Студії, лофті й Куполі не темніше за закриту кімнату), atFull — коли світять усі її джерела.",
-  "darkness": { "atZero": 0.78, "atFull": 0.08 },
+  "note": "Світло в кімнатах. На старті кожна кімната сіро-темна. Кожен об'єкт (вікно, лампа, монітор…) стає звичайним, кольоровим, коли грає його момент сюжету (beat). Без сяйва. parts — прямокутники об'єкта в пікселях картинки кімнати 390×330 (x, y, w, h); round: true — овал/коло (ілюмінатор). dim — наскільки сіра й темна кімната, поки не ввімкнено жодного об'єкта: grayscale 0…1 (1 — зовсім сіра), brightness 0…1 (1 — звичайна). З кожним увімкненим об'єктом решта кімнати трохи світлішає; коли ввімкнено всі — уся кімната звичайна.",
+  "dim": { "grayscale": 1, "brightness": 0.55 },
   "rooms": [
-    { "room": 0, "key": "capsule", "title": "Капсула", "sources": [
-      { "id": "ceiling", "beat": "a1_power", "x": 103, "y": 62, "r": 70, "color": "#FFD36B" },
-      { "id": "window", "beat": "a1_window", "x": 216, "y": 108, "r": 64, "color": "#6FE3FF" },
-      { "id": "monitor", "beat": "a1_monitor", "x": 318, "y": 170, "r": 60, "color": "#8FB8FF" },
-      { "id": "bed", "beat": "a1_bedlamp", "x": 70, "y": 210, "r": 62, "color": "#FF9EC7" },
-      { "id": "floor", "beat": "a1_floor", "x": 250, "y": 250, "r": 80, "color": "#3DF5A7" }
+    { "room": 0, "key": "capsule", "title": "Капсула", "objects": [
+      { "id": "ceiling", "beat": "a1_power", "parts": [{ "x": 99, "y": 18, "w": 8, "h": 30 }, { "x": 92, "y": 44, "w": 22, "h": 20 }] },
+      { "id": "window", "beat": "a1_window", "parts": [{ "x": 167, "y": 59, "w": 96, "h": 96, "round": true }] },
+      { "id": "monitor", "beat": "a1_monitor", "parts": [{ "x": 281, "y": 161, "w": 68, "h": 46 }] },
+      { "id": "bed", "beat": "a1_bedlamp", "parts": [{ "x": 16, "y": 204, "w": 160, "h": 54 }] },
+      { "id": "floor", "beat": "a1_floor", "parts": [{ "x": 0, "y": 256, "w": 390, "h": 74 }] }
     ] },
-    { "room": 1, "key": "studio", "title": "Студія", "darkness": { "atZero": 0.55, "atFull": 0.08 }, "sources": [
-      { "id": "aquarium", "beat": "a2_logic", "x": 340, "y": 170, "r": 72, "color": "#6FE3FF" },
-      { "id": "shelf", "beat": "a2_lists", "x": 62, "y": 150, "r": 90, "color": "#FFD36B" }
+    { "room": 1, "key": "studio", "title": "Студія", "objects": [
+      { "id": "aquarium", "beat": "a2_logic", "parts": [{ "x": 303, "y": 135, "w": 77, "h": 70 }] },
+      { "id": "shelf", "beat": "a2_lists", "parts": [{ "x": 11, "y": 59, "w": 103, "h": 200 }] }
     ] },
-    { "room": 2, "key": "loft", "title": "Dev-лофт", "darkness": { "atZero": 0.55, "atFull": 0.08 }, "sources": [
-      { "id": "monitors", "beat": "a3_while", "x": 240, "y": 150, "r": 110, "color": "#8FB8FF" }
+    { "room": 2, "key": "loft", "title": "Dev-лофт", "objects": [
+      { "id": "monitors", "beat": "a3_while", "parts": [{ "x": 154, "y": 124, "w": 82, "h": 66 }, { "x": 244, "y": 124, "w": 82, "h": 66 }] }
     ] },
-    { "room": 3, "key": "dome", "title": "Купол", "darkness": { "atZero": 0.55, "atFull": 0.08 }, "sources": [
-      { "id": "hologram", "beat": "a3_functions", "x": 284, "y": 180, "r": 110, "color": "#3DF5A7" }
+    { "room": 3, "key": "dome", "title": "Купол", "objects": [
+      { "id": "hologram", "beat": "a3_functions", "parts": [{ "x": 252, "y": 152, "w": 68, "h": 70 }, { "x": 232, "y": 219, "w": 106, "h": 40 }] }
     ] }
   ]
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTS, ALL_FLAGS, BEATS, MAX_LIGHT, ROOM_EVENTS, ROOM_LIGHTS, SKILLS, beatRoom, eventChance } from "./content";
+import { ACTS, ALL_FLAGS, BEATS, DEFAULT_DIM, MAX_LIGHT, ROOM_EVENTS, ROOM_LIGHTS, SKILLS, beatRoom, eventChance, litShare } from "./content";
 import { sceneMs } from "./engine";
 import { skillsMasteredBy } from "@/skills/mastery";
 import { COURSES } from "@/components/learn/courses";
@@ -24,8 +24,8 @@ describe("content JSON is consistent", () => {
     ]);
   });
 
-  it("every skill has a lamp: each one lights the room a bit more", () => {
-    const lit = new Set(ROOM_LIGHTS.flatMap((r) => r.sources.map((s) => s.beat)));
+  it("every skill brings one object back to normal: the room gets a bit more colourful", () => {
+    const lit = new Set(ROOM_LIGHTS.flatMap((r) => r.objects.map((o) => o.beat)));
     for (const k of skillIds) {
       const beats = BEATS.filter((b) => "skillMastered" in b.trigger && b.trigger.skillMastered === k && b.sets?.light);
       expect(beats.length, k).toBe(1);
@@ -33,9 +33,30 @@ describe("content JSON is consistent", () => {
     }
   });
 
-  it("every room has light sources and starts dark", () => {
+  it("every room has objects and starts grey and dark", () => {
     expect(ROOM_LIGHTS.map((r) => r.room)).toEqual([0, 1, 2, 3]);
-    for (const r of ROOM_LIGHTS) expect(r.sources.length, r.key).toBeGreaterThan(0);
+    for (const r of ROOM_LIGHTS) {
+      expect(r.objects.length, r.key).toBeGreaterThan(0);
+      expect(litShare(r.room, []), r.key).toBe(0);
+      expect(litShare(r.room, r.objects.map((o) => o.beat)), r.key).toBe(1);
+    }
+    for (const d of [DEFAULT_DIM, ...ROOM_LIGHTS.flatMap((r) => (r.dim ? [r.dim] : []))]) {
+      expect(d.grayscale).toBeGreaterThan(0);
+      expect(d.grayscale).toBeLessThanOrEqual(1);
+      expect(d.brightness).toBeGreaterThan(0);
+      expect(d.brightness).toBeLessThan(1);
+    }
+  });
+
+  it("every object lies on the room picture (390×330) and has a size", () => {
+    for (const r of ROOM_LIGHTS)
+      for (const o of r.objects) {
+        expect(o.parts.length, o.id).toBeGreaterThan(0);
+        for (const p of o.parts) {
+          expect(p.w > 0 && p.h > 0, o.id).toBe(true);
+          expect(p.x >= 0 && p.y >= 0 && p.x + p.w <= 390 && p.y + p.h <= 330, o.id).toBe(true);
+        }
+      }
   });
 
   it("acts play in rooms that exist; act 1 in the Capsule", () => {
@@ -61,13 +82,13 @@ describe("content JSON is consistent", () => {
     for (const b of BEATS) expect(sceneMs(b), b.id).toBeLessThanOrEqual(SCENE_MAX_MS);
   });
 
-  it("there is a light source for every light the moments give", () => {
+  it("there is an object for every light the moments give", () => {
     const total = BEATS.reduce((n, b) => n + (b.sets?.light ?? 0), 0);
     expect(total).toBeLessThanOrEqual(MAX_LIGHT);
   });
 
-  it("every moment that gives light switches on its own lamp, one lamp each", () => {
-    const lamps = ROOM_LIGHTS.flatMap((r) => r.sources.map((s) => s.beat));
+  it("every moment that gives light brings back its own object, one object each", () => {
+    const lamps = ROOM_LIGHTS.flatMap((r) => r.objects.map((o) => o.beat));
     expect(new Set(lamps).size).toBe(lamps.length);
     for (const id of lamps) expect(BEATS.find((b) => b.id === id)?.sets?.light, id).toBe(1);
     for (const b of BEATS) if (b.sets?.light) expect(lamps, b.id).toContain(b.id);

@@ -6,7 +6,7 @@
 export type Trigger = { skillMastered: string } | { roomEvent: string } | { allOf: Trigger[] };
 
 export interface StorySets {
-  /** how many more light sources switch on in the room */
+  /** how many more room objects come back to normal (see room-lights.json) */
   light?: number;
   flags?: string[];
   aiTrust?: number;

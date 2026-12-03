@@ -12,31 +12,49 @@ export const BEATS: StoryBeat[] = ACTS.flatMap((a) => a.beats);
 export { SKILLS } from "@/skills/mastery";
 export type { SkillDef } from "@/skills/mastery";
 
-export interface LightSource {
-  id: string;
+/** A piece of an object on the room art (pixels of the 390×330 picture). `round` = an oval / circle. */
+export interface ObjectPart {
   x: number;
   y: number;
-  r: number;
-  color: string;
-  /** the moment that switches this source on */
+  w: number;
+  h: number;
+  round?: boolean;
+}
+/** A thing in a room (window, lamp, monitor…): grey and dark until its moment plays, then normal. */
+export interface RoomObject {
+  id: string;
+  /** the moment that brings this object back to normal */
   beat: string;
+  parts: ObjectPart[];
+}
+/** How grey (0..1) and how bright (0..1, 1 = normal) a room is before anything is back. */
+export interface RoomDim {
+  grayscale: number;
+  brightness: number;
 }
 export interface RoomLightsDef {
   room: number;
   /** stable name used by room events and `enter_<key>` story triggers */
   key: string;
   title: string;
-  darkness?: { atZero: number; atFull: number };
-  sources: LightSource[];
+  dim?: RoomDim;
+  objects: RoomObject[];
 }
-const LIGHTS = roomLights as { darkness: { atZero: number; atFull: number }; rooms: RoomLightsDef[] };
+const LIGHTS = roomLights as { dim: RoomDim; rooms: RoomLightsDef[] };
 
-/** Light of every room, by room index. Every room starts dark. */
+/** Light of every room, by room index. Every room starts grey and dark. */
 export const ROOM_LIGHTS: RoomLightsDef[] = LIGHTS.rooms;
-export const DEFAULT_DARKNESS = LIGHTS.darkness;
-export const MAX_LIGHT = ROOM_LIGHTS.reduce((n, r) => n + r.sources.length, 0);
+export const DEFAULT_DIM = LIGHTS.dim;
+export const MAX_LIGHT = ROOM_LIGHTS.reduce((n, r) => n + r.objects.length, 0);
 
 export const roomLightsOf = (room: number) => ROOM_LIGHTS.find((r) => r.room === room) ?? null;
+
+/** Share (0..1) of a room's objects already back to normal; a room without objects counts as lit. */
+export function litShare(room: number, beats: readonly string[]): number {
+  const def = roomLightsOf(room);
+  if (!def || !def.objects.length) return 1;
+  return def.objects.filter((o) => beats.includes(o.beat)).length / def.objects.length;
+}
 export const roomKey = (room: number) => roomLightsOf(room)?.key ?? `room${room}`;
 export const roomIndex = (key: string) => ROOM_LIGHTS.find((r) => r.key === key)?.room ?? -1;
 /** The story trigger a room sends when the child opens it, e.g. `enter_studio`. */

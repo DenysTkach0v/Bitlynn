@@ -67,7 +67,7 @@ describe("finishing a moment", () => {
     expect(s).toMatchObject({ light: 1, curiosity: 1, aiTrust: 0, flags: ["picked_x"] });
   });
 
-  it("light never goes above the number of light sources", () => {
+  it("light never goes above the number of room objects", () => {
     const big = beat({ id: "big", trigger: { skillMastered: "s1" }, sets: { light: 9 } });
     expect(finishBeat(initialStory(), big, { skipped: false, maxLight: 5 }).light).toBe(5);
   });
